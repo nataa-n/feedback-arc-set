@@ -3,8 +3,21 @@ from argparse import ArgumentParser
 
 def load_instance(input_file_name):
     # read the input instance
-    # the instance is the number of edges k that may be removed and the edges of the directed graph
-    ...
+    #the instance is the number of edges k that may be removed, the number of vertices, and the edges of the directed graph
+    # vertices are numbered from 0
+    global K, NR_VERTICES, NR_EDGES
+    edges = []
+    with open(input_file_name, "r") as file:
+        K = int(next(file)) #first line is k
+        NR_VERTICES = int(next(file)) # second line is the number of vertices
+        for line in file:
+            line = line.split()
+            if line:
+                u, v = [int(i) for i in line]
+                edges.append((u, v)) #directed edge u->v
+
+    NR_EDGES = len(edges)
+    return edges
 
 def encode(instance):
     # given the instance, create a cnf formula, i.e. a list of lists of integers
