@@ -24,6 +24,16 @@ def encode(instance):
     # also return the total number of variables used
     ...
 
+def edge_to_deletedID(e):
+    return e + 1
+
+def order_to_ID(u, v):
+    return NR_EDGES + u*NR_VERTICES + v + 1 # order variables are indexed after deleted variables
+
+def counter_to_ID(i, j):
+    return NR_EDGES + NR_VERTICES*NR_VERTICES + i*K + j # counter variables are indexed after order variables, j goes from 1 to K
+
+
 def call_solver(cnf, nr_vars, output_name, solver_name, verbosity):
     # print CNF into formula.cnf in DIMACS format
 
