@@ -22,7 +22,59 @@ def load_instance(input_file_name):
 def encode(instance):
     # given the instance, create a cnf formula, i.e. a list of lists of integers
     # also return the total number of variables used
-    ...
+
+    # variables Deleted(e) encode that edge e is removed from the graph
+    # variables Order(u,v) encode that vertex u comes before vertex v in the order of vertices
+    # variables s(i,j) encode that at least j of the edges 0..i are deleted (sequential counter)
+    # each variable is represented by an integer, variables are numbered from 1
+    # since we know min and max values for e, u, v, i, j, it is easy to calculate the corresponding variable number
+
+    cnf = []
+    edges = instance
+    nr_vars = NR_EDGES + NR_VERTICES*NR_VERTICES + NR_EDGES*K # deleted vars + order vars + counter vars
+
+    # every edge is deleted or points forward in the order
+    # a loop u->u is a cycle by itself, so it has to be deleted
+    for e in range(NR_EDGES):
+        u, v = edges[e]
+        if u == v:
+            cnf.append([edge_to_deletedID(e), 0])
+        else:
+            cnf.append([edge_to_deletedID(e), order_to_ID(u, v), 0])
+
+    #two vertices can not be before each other at the same time
+    for u in range(NR_VERTICES):
+        for v in range(u+1, NR_VERTICES):
+            cnf.append([-order_to_ID(u, v), -order_to_ID(v, u), 0])
+
+    # the order is transitive, i.e. if u is before v and v is before w, then u is before w
+    for u in range(NR_VERTICES):
+        for v in range(NR_VERTICES):
+            for w in range(NR_VERTICES):
+                if u != v and v != w and u != w:
+                    cnf.append([-order_to_ID(u, v), -order_to_ID(v, w), order_to_ID(u, w), 0])
+
+    # at most K edges are deleted
+    if K == 0:
+        #no edge can be deleted
+        for e in range(NR_EDGES):
+            cnf.append([-edge_to_deletedID(e), 0])
+    else:
+        # sequential counter
+        for i in range(NR_EDGES):
+            # if edge i is deleted, at least 1 of the edges 0..i is deleted
+            cnf.append([-edge_to_deletedID(i), counter_to_ID(i, 1), 0])
+            if i > 0:
+                # the count never goes down
+                for j in range(1, K+1):
+                    cnf.append([-counter_to_ID(i-1, j), counter_to_ID(i, j), 0])
+                # if edge i is deleted and at least j-1 of the edges 0..i-1 are deleted, at least j of the edges 0..i are deleted
+                for j in range(2, K+1):
+                    cnf.append([-edge_to_deletedID(i), -counter_to_ID(i-1, j-1), counter_to_ID(i, j), 0])
+                #if K of the edges 0..i-1 are already deleted, edge i can not be deleted
+                cnf.append([-edge_to_deletedID(i), -counter_to_ID(i-1, K), 0])
+
+    return (cnf, nr_vars)
 
 def edge_to_deletedID(e):
     return e + 1
