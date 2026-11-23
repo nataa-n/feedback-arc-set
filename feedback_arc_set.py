@@ -96,14 +96,42 @@ def call_solver(cnf, nr_vars, output_name, solver_name, verbosity):
     # call the solver and return the output
     return subprocess.run(['./' + solver_name, '-model', '-verb=' + str(verbosity) , output_name], stdout=subprocess.PIPE)
 
-def print_result(result):
+def print_result(result, edges):
+    for line in result.stdout.decode('utf-8').split('\n'):
+        print(line)                 # print the whole output of the SAT solver to stdout, so you can see the raw output for yourself
+
     # check the returned result
+    if (result.returncode == 20):       # returncode for SAT is 10, for UNSAT is 20
+        print()
+        print("No solution: the graph can not be made acyclic by deleting at most " + str(K) + " edges.")
+        return
 
     # parse the model from the output of the solver
     # the model starts with 'v'
+    model = []
+    for line in result.stdout.decode('utf-8').split('\n'):
+        if line.startswith("v"):    # there might be more lines of the model, each starting with 'v'
+            vars = line.split(" ")
+            vars.remove("v")
+            model.extend(int(v) for v in vars)
+    model.remove(0) # 0 is the end of the model, just ignore it
+
+    print()
+    print("##################################################################")
+    print("########[ Human readable result of the feedback arc set ]#########")
+    print("##################################################################")
+    print()
 
     # decode the meaning of the assignment
-    ...
+    # edge e is deleted if the variable Deleted(e) is true
+    deleted = []
+    for e in range(NR_EDGES):
+        if model[edge_to_deletedID(e) - 1] > 0:
+            deleted.append(edges[e])
+
+    print("Deleting these " + str(len(deleted)) + " edges (at most " + str(K) + " allowed) makes the graph acyclic:")
+    for u, v in deleted:
+        print(str(u) + " -> " + str(v))
 
 if __name__ == "__main__":
 
@@ -158,4 +186,4 @@ if __name__ == "__main__":
     result = call_solver(cnf, nr_vars, args.output, args.solver, args.verb)
 
     # interpret the result and print it in a human-readable format
-    print_result(result)
+    print_result(result, instance)
