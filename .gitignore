@@ -5,3 +5,6 @@ __pycache__/
 
 # generated formulas and solver output
 *.cnf
+
+# temporary instance used by run_experiments.py
+experiment.in
