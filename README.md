@@ -1,4 +1,4 @@
-# Feedback Arc Set via SAT
+# Feedback Arc Set
 
 This is a solution to the SAT project for Propositional and Predicate Logic (NAIL062). The provided Python code encodes, solves, and decodes the feedback arc set problem via reduction to SAT (i.e. propositional logic formula).
 
