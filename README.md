@@ -96,7 +96,7 @@ Command-line options:
 * `-s SOLVER`, `--solver SOLVER` : The SAT solver to be used. Default: "glucose-syrup".
 * `-v {0,1}`, `--verb {0,1}` : Verbosity of the SAT solver used.
 
-The script prints the whole output of the SAT solver and then the result (either the list of deleted edges, or a message that the graph can not be made acyclic by deleting at most $k$ edges.)
+The script prints the whole output of the SAT solver and then the result. If the graph can be made acyclic by deleting at most $k$ edges, it prints the deleted edges and an order of the vertices in which all remaining edges go from left to right. Otherwise, it prints a message that there is no solution.
 
 Random instances can be created with `generate_instance.py`:
 ```
