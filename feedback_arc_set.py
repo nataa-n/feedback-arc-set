@@ -133,6 +133,19 @@ def print_result(result, edges):
     for u, v in deleted:
         print(str(u) + " -> " + str(v))
 
+    # decode the order of the vertices
+    print()
+    print("Order of the vertices:")
+    for position in range(NR_VERTICES):
+        for v in range(NR_VERTICES):
+            nr_before = 0
+            for u in range(NR_VERTICES):
+                if u != v and model[order_to_ID(u, v) -1] > 0:
+                    nr_before += 1
+            if nr_before == position:
+                print(v, end=" ")
+    print()
+
 if __name__ == "__main__":
 
     parser = ArgumentParser()
